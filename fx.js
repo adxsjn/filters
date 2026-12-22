@@ -23,6 +23,7 @@ nx.putImageData(d,0,0)}
 const grain=o=>{x.save();x.globalAlpha=a(o);x.translate(-Math.random()*160,-Math.random()*160);x.fillStyle=x.createPattern(n,'repeat');x.fillRect(0,0,W+160,H+160);x.restore()};
 
 const F={
+mono(){fill(rgb('128,128,128',.5));vignette(.6);grain(.07)},
 bright(){fill(rgb('255,255,255',.16));radial(W/2,H/2,0,Math.hypot(W,H)/2,'255,250,235',.06,.16)},
 cinematic(){
   fill(linear([[0,rgb('0,120,150',.22)],[.5,rgb('255,140,40',.08)],[1,rgb('0,60,90',.26)]]));
