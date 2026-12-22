@@ -1,3 +1,16 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>mono filter</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block;pointer-events:none}</style>
-<body data-filter="mono"><script src="../fx.js"></script>
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mono camera</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#fff;font:16px system-ui}
+  video{width:100%;height:100%;object-fit:cover;filter:saturate(0) contrast(1.1)}
+  p{position:fixed;top:0;left:0;margin:12px}
+</style>
+<video autoplay playsinline muted></video>
+<p></p>
+<script>
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})
+    .then(s => document.querySelector('video').srcObject = s)
+    .catch(e => document.querySelector('p').textContent = 'Camera not available: ' + e.name);
+</script>
