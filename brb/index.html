@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Be right back</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;color:#fff;font-family:system-ui,sans-serif;text-align:center}
+body{background:linear-gradient(130deg,#101a4a,#4b1d6b,#0b5563,#101a4a);background-size:300% 300%;animation:bg 24s ease infinite;display:grid;place-items:center}
+@keyframes bg{50%{background-position:100% 100%}}
+i{position:fixed;bottom:-20vmin;border-radius:50%;background:#fff1;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-140vh)}}
+main{position:relative;padding:6vmin;overflow-wrap:anywhere}
+h1{font-size:9vmin;margin:0 0 4vmin}p{font-size:5.5vmin;margin:0;min-height:3em;transition:opacity .6s}
+form{position:fixed;inset:auto 0 0;background:#000c;padding:12px;display:grid;gap:8px;z-index:2}
+input,textarea,button{font:16px system-ui;padding:8px}[hidden]{display:none}
+</style>
+<main><h1></h1><p></p></main>
+<form hidden><input id="t" placeholder="Heading"><textarea id="m" rows="3" placeholder="One message per line"></textarea><button>Copy my link</button><input id="out" readonly placeholder="Your link appears here"></form>
+<script>
+const q=new URLSearchParams(location.search),$=s=>document.querySelector(s);
+let title=q.get('title')||'Be right back',msgs=(q.get('msg')||'Camera is off for a short while|I am still here, stay with me|The video will return soon').split('|'),i=0;
+const show=()=>{$('h1').textContent=title;$('p').textContent=msgs[i%msgs.length]};show();
+setInterval(()=>{$('p').style.opacity=0;setTimeout(()=>{i++;show();$('p').style.opacity=1},600)},6000);
+for(let n=0;n<16;n++){const e=document.createElement('i'),s=3+Math.random()*12;e.style.cssText=`width:${s}vmin;height:${s}vmin;left:${Math.random()*100}%;animation-duration:${12+Math.random()*18}s;animation-delay:-${Math.random()*30}s`;document.body.prepend(e)}
+if(q.has('edit')){const f=$('form');f.hidden=false;$('#t').value=title;$('#m').value=msgs.join('\n');
+f.oninput=()=>{title=$('#t').value;msgs=$('#m').value.split('\n').filter(Boolean);if(!msgs.length)msgs=[''];i=0;show()};
+f.onsubmit=e=>{e.preventDefault();const u=location.origin+location.pathname+'?'+new URLSearchParams({title,msg:msgs.join('|')});$('#out').value=u;$('#out').select();navigator.clipboard?.writeText(u)}}
+// original music made in the browser: slow chords and a soft melody
+const vol=Math.max(0,Math.min(1,parseFloat(q.get('music')??0.5)||0));
+let ac,next=0,bar=0;
+const chords=[[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]];
+function note(f,t,d,v){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*vol,t+d*.25);g.gain.linearRampToValueAtTime(0,t+d);
+o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function play(){if(next<ac.currentTime)next=ac.currentTime+.1;
+while(next<ac.currentTime+2){const c=chords[bar++%4];c.forEach(f=>note(f,next,4.4,.12));
+for(let k=0;k<4;k++)note(c[Math.random()*3|0]*2,next+k,1.2,.09);next+=4}}
+function start(){if(!vol)return;if(!ac){ac=new AudioContext();setInterval(()=>{if(ac.state==='running')play()},500)}ac.resume()}
+start();addEventListener('pointerdown',start);
+</script>
